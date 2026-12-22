@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="Baitapbuoi04/Baitapbuoi04.csproj" />
+  <Project Path="BLL/BLL.csproj" Id="a46372a7-f5b6-4cb2-9848-119d2bd8a3dd" />
+  <Project Path="DAL/DAL.csproj" Id="24eb25bc-c46f-46dc-b087-13d8f466b32e" />
 </Solution>

@@ -1,40 +1,40 @@
 
 using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using Microsoft.EntityFrameworkCore;
-using Baitapbuoi04.Data;
-using Baitapbuoi04.Model;
+using BLL.DTO;
+using BLL.Services;
 
 namespace Baitapbuoi04
 {
     public partial class Form1 : Form
     {
-        TextBox txtHoTen = new TextBox();
-        TextBox txtDiem = new TextBox();
-        TextBox txtTenLop = new TextBox();
+        // Khởi tạo Service
+        private readonly StudentService studentService = new StudentService();
+        private readonly ClassService classService = new ClassService();
 
-        ComboBox cboLop = new ComboBox();
+        // Các điều khiển giao diện
+        private TextBox txtHoTen = new TextBox();
+        private TextBox txtDiem = new TextBox();
+        private TextBox txtTenLop = new TextBox();
 
-        Button btnThem = new Button();
-        Button btnSua = new Button();
-        Button btnXoa = new Button();
-        Button btnTaiLai = new Button();
-        Button btnLocLop = new Button();
-        Button btnThemLop = new Button();
+        private ComboBox cboLop = new ComboBox();
 
-        DataGridView dgvSinhVien = new DataGridView();
-        Label lblTrangThai = new Label();
+        private Button btnThem = new Button();
+        private Button btnSua = new Button();
+        private Button btnXoa = new Button();
+        private Button btnTaiLai = new Button();
+        private Button btnLocLop = new Button();
+        private Button btnThemLop = new Button();
 
-        int? maSinhVienChon = null;
+        private DataGridView dgvSinhVien = new DataGridView();
+        private Label lblTrangThai = new Label();
+
+        private int? maSinhVienChon = null;
 
         public Form1()
         {
             InitializeComponent();
-
             TaoGiaoDien();
 
             Load += Form1_Load;
@@ -46,53 +46,28 @@ namespace Baitapbuoi04
             btnLocLop.Click += btnLocLop_Click;
             btnThemLop.Click += btnThemLop_Click;
 
-            dgvSinhVien.SelectionChanged +=
-                dgvSinhVien_SelectionChanged;
+            dgvSinhVien.SelectionChanged += dgvSinhVien_SelectionChanged;
         }
+
+        // ================= GIAO DIỆN =================
+
         private void TaoGiaoDien()
         {
             Text = "QUẢN LÝ SINH VIÊN VÀ LỚP HỌC";
             Size = new Size(1000, 680);
             StartPosition = FormStartPosition.CenterScreen;
 
-            Label lblTieuDe = new Label();
-            lblTieuDe.Text = "QUẢN LÝ SINH VIÊN";
-            lblTieuDe.Font =
-                new Font("Arial", 18, FontStyle.Bold);
-            lblTieuDe.Location = new Point(350, 20);
-            lblTieuDe.AutoSize = true;
+            ThemLabel("QUẢN LÝ SINH VIÊN", 350, 20, 18, true);
 
-            Label lblHoTen = new Label();
-            lblHoTen.Text = "Họ tên:";
-            lblHoTen.Location = new Point(40, 80);
-            lblHoTen.AutoSize = true;
+            ThemLabel("Họ tên:", 40, 80);
+            txtHoTen.SetBounds(130, 75, 250, 30);
 
-            txtHoTen.Location = new Point(130, 75);
-            txtHoTen.Size = new Size(250, 30);
+            ThemLabel("Điểm:", 40, 120);
+            txtDiem.SetBounds(130, 115, 250, 30);
 
-            Label lblDiem = new Label();
-            lblDiem.Text = "Điểm:";
-            lblDiem.Location = new Point(40, 120);
-            lblDiem.AutoSize = true;
-
-            txtDiem.Location = new Point(130, 115);
-            txtDiem.Size = new Size(250, 30);
-
-            Label lblLop = new Label();
-            lblLop.Text = "Lớp:";
-            lblLop.Location = new Point(40, 160);
-            lblLop.AutoSize = true;
-
-            cboLop.Location = new Point(130, 155);
-            cboLop.Size = new Size(250, 30);
-            cboLop.DropDownStyle =
-                ComboBoxStyle.DropDownList;
-
-            btnThem.Text = "Thêm";
-            btnSua.Text = "Sửa";
-            btnXoa.Text = "Xóa";
-            btnTaiLai.Text = "Tải lại";
-            btnLocLop.Text = "Lọc theo lớp";
+            ThemLabel("Lớp:", 40, 160);
+            cboLop.SetBounds(130, 155, 250, 30);
+            cboLop.DropDownStyle = ComboBoxStyle.DropDownList;
 
             Button[] dsNut =
             {
@@ -100,312 +75,203 @@ namespace Baitapbuoi04
                 btnTaiLai, btnLocLop
             };
 
+            string[] tenNut =
+            {
+                "Thêm", "Sửa", "Xóa",
+                "Tải lại", "Lọc theo lớp"
+            };
+
             for (int i = 0; i < dsNut.Length; i++)
             {
-                dsNut[i].Location =
-                    new Point(40 + i * 155, 205);
-
-                dsNut[i].Size = new Size(135, 35);
+                dsNut[i].Text = tenNut[i];
+                dsNut[i].SetBounds(40 + i * 155, 205, 135, 35);
             }
-            Label lblQuanLyLop = new Label();
-            lblQuanLyLop.Text = "THÊM LỚP HỌC";
-            lblQuanLyLop.Font =
-                new Font("Arial", 11, FontStyle.Bold);
-            lblQuanLyLop.Location =
-                new Point(40, 265);
-            lblQuanLyLop.AutoSize = true;
 
-            Label lblTenLop = new Label();
-            lblTenLop.Text = "Tên lớp:";
-            lblTenLop.Location = new Point(40, 305);
-            lblTenLop.AutoSize = true;
+            ThemLabel("THÊM LỚP HỌC", 40, 265, 11, true);
 
-            txtTenLop.Location =
-                new Point(130, 300);
-            txtTenLop.Size = new Size(250, 30);
+            ThemLabel("Tên lớp:", 40, 305);
+            txtTenLop.SetBounds(130, 300, 250, 30);
 
             btnThemLop.Text = "Thêm lớp";
-            btnThemLop.Location =
-                new Point(400, 298);
-            btnThemLop.Size = new Size(120, 35);
-            dgvSinhVien.Location =
-                new Point(40, 355);
+            btnThemLop.SetBounds(400, 298, 120, 35);
 
-            dgvSinhVien.Size =
-                new Size(900, 220);
-
+            dgvSinhVien.SetBounds(40, 355, 900, 220);
             dgvSinhVien.AutoSizeColumnsMode =
                 DataGridViewAutoSizeColumnsMode.Fill;
-
             dgvSinhVien.ReadOnly = true;
-
             dgvSinhVien.SelectionMode =
                 DataGridViewSelectionMode.FullRowSelect;
-
             dgvSinhVien.MultiSelect = false;
-
             dgvSinhVien.AllowUserToAddRows = false;
 
-            lblTrangThai.Location =
-                new Point(40, 590);
-
-            lblTrangThai.Size =
-                new Size(900, 30);
-
+            lblTrangThai.SetBounds(40, 590, 900, 30);
             lblTrangThai.Text = "Sẵn sàng";
 
-            Controls.Add(lblTieuDe);
-            Controls.Add(lblHoTen);
-            Controls.Add(txtHoTen);
-            Controls.Add(lblDiem);
-            Controls.Add(txtDiem);
-            Controls.Add(lblLop);
-            Controls.Add(cboLop);
-
-            Controls.Add(btnThem);
-            Controls.Add(btnSua);
-            Controls.Add(btnXoa);
-            Controls.Add(btnTaiLai);
-            Controls.Add(btnLocLop);
-
-            Controls.Add(lblQuanLyLop);
-            Controls.Add(lblTenLop);
-            Controls.Add(txtTenLop);
-            Controls.Add(btnThemLop);
-
-            Controls.Add(dgvSinhVien);
-            Controls.Add(lblTrangThai);
-        }
-        private async void Form1_Load(
-            object sender, EventArgs e)
-        {
-            await TaiDanhSachLop();
-            await TaiDanhSach();
-        }
-        private async Task TaiDanhSachLop()
-        {
-            using (var context = new AppDbContext())
+            Controls.AddRange(new Control[]
             {
-                var danhSachLop =
-                    await context.Classes
-                    .OrderBy(l => l.Name)
-                    .ToListAsync();
-
-                cboLop.DataSource = null;
-
-                cboLop.DataSource = danhSachLop;
-                cboLop.DisplayMember = "Name";
-                cboLop.ValueMember = "Id";
-            }
+                txtHoTen, txtDiem, cboLop,
+                btnThem, btnSua, btnXoa,
+                btnTaiLai, btnLocLop,
+                txtTenLop, btnThemLop,
+                dgvSinhVien, lblTrangThai
+            });
         }
-        private async Task TaiDanhSach()
+
+        private void ThemLabel(
+            string noiDung, int x, int y,
+            int coChu = 10, bool inDam = false)
+        {
+            Label lbl = new Label
+            {
+                Text = noiDung,
+                Location = new Point(x, y),
+                AutoSize = true,
+                Font = new Font(
+                    "Arial",
+                    coChu,
+                    inDam ? FontStyle.Bold : FontStyle.Regular)
+            };
+
+            Controls.Add(lbl);
+        }
+
+        // ================= TẢI DỮ LIỆU =================
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            TaiDanhSachLop();
+            TaiDanhSach();
+        }
+
+        private void TaiDanhSachLop()
         {
             try
             {
-                using (var context = new AppDbContext())
-                {
-                    var danhSach =
-                        await context.Students
-                        .Include(sv => sv.Class)
-                        .Select(sv => new StudentHienThi
-                        {
-                            Id = sv.Id,
-                            FullName = sv.FullName,
-                            Grade = sv.Grade,
-                            ClassId = sv.ClassId,
-                            TenLop = sv.Class.Name
-                        })
-                        .ToListAsync();
-
-                    dgvSinhVien.DataSource = null;
-                    dgvSinhVien.DataSource = danhSach;
-
-                    DinhDangBang();
-
-                    lblTrangThai.Text =
-                        $"Đã tải {danhSach.Count} sinh viên.";
-
-                    lblTrangThai.ForeColor = Color.Green;
-                }
+                cboLop.DataSource = classService.GetAll();
+                cboLop.DisplayMember = "Name";
+                cboLop.ValueMember = "Id";
             }
             catch (Exception ex)
             {
-                lblTrangThai.Text = "Lỗi: " + ex.Message;
-                lblTrangThai.ForeColor = Color.Red;
+                ThongBaoLoi(ex);
             }
         }
+
+        private void TaiDanhSach()
+        {
+            try
+            {
+                var danhSach = studentService.GetAll();
+
+                dgvSinhVien.DataSource = null;
+                dgvSinhVien.DataSource = danhSach;
+
+                DinhDangBang();
+                lblTrangThai.Text =
+                    $"Đã tải {danhSach.Count} sinh viên.";
+            }
+            catch (Exception ex)
+            {
+                ThongBaoLoi(ex);
+            }
+        }
+
         private void DinhDangBang()
         {
             if (dgvSinhVien.Columns.Count == 0)
                 return;
 
-            dgvSinhVien.Columns["Id"].HeaderText =
-                "Mã sinh viên";
-
-            dgvSinhVien.Columns["FullName"].HeaderText =
-                "Họ tên";
-
-            dgvSinhVien.Columns["Grade"].HeaderText =
-                "Điểm";
-
+            dgvSinhVien.Columns["Id"].HeaderText = "Mã sinh viên";
+            dgvSinhVien.Columns["FullName"].HeaderText = "Họ tên";
+            dgvSinhVien.Columns["Grade"].HeaderText = "Điểm";
             dgvSinhVien.Columns["ClassId"].Visible = false;
-
-            dgvSinhVien.Columns["TenLop"].HeaderText =
-                "Tên lớp";
+            dgvSinhVien.Columns["ClassName"].HeaderText = "Tên lớp";
         }
-        private async void btnThemLop_Click(
-            object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtTenLop.Text))
-            {
-                MessageBox.Show("Vui lòng nhập tên lớp!");
-                return;
-            }
 
+        // ================= THÊM LỚP =================
+
+        private void btnThemLop_Click(object sender, EventArgs e)
+        {
             try
             {
-                using (var context = new AppDbContext())
+                classService.Add(new ClassDTO
                 {
-                    string tenLop = txtTenLop.Text.Trim();
-
-                    bool daTonTai =
-                        await context.Classes
-                        .AnyAsync(l => l.Name == tenLop);
-
-                    if (daTonTai)
-                    {
-                        MessageBox.Show("Lớp đã tồn tại!");
-                        return;
-                    }
-
-                    Class lop = new Class
-                    {
-                        Name = tenLop
-                    };
-
-                    context.Classes.Add(lop);
-
-                    await context.SaveChangesAsync();
-                }
+                    Name = txtTenLop.Text.Trim()
+                });
 
                 txtTenLop.Clear();
-
-                await TaiDanhSachLop();
+                TaiDanhSachLop();
 
                 lblTrangThai.Text = "Thêm lớp thành công!";
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ThongBaoLoi(ex);
             }
         }
-        private async void btnThem_Click(
-            object sender, EventArgs e)
+
+        // ================= THÊM SINH VIÊN =================
+
+        private void btnThem_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtHoTen.Text))
-            {
-                MessageBox.Show("Vui lòng nhập họ tên!");
-                return;
-            }
-
-            if (!double.TryParse(txtDiem.Text, out double diem)
-                || diem < 0 || diem > 10)
-            {
-                MessageBox.Show("Điểm phải từ 0 đến 10!");
-                return;
-            }
-
-            if (cboLop.SelectedValue == null)
-            {
-                MessageBox.Show("Vui lòng tạo và chọn lớp!");
-                return;
-            }
-
             try
             {
-                using (var context = new AppDbContext())
+                if (!KiemTraDuLieu(out double diem))
+                    return;
+
+                studentService.Add(new StudentDTO
                 {
-                    Student sv = new Student
-                    {
-                        FullName = txtHoTen.Text.Trim(),
-                        Grade = diem,
-                        ClassId = Convert.ToInt32(
-                            cboLop.SelectedValue)
-                    };
+                    FullName = txtHoTen.Text.Trim(),
+                    Grade = diem,
+                    ClassId = Convert.ToInt32(cboLop.SelectedValue)
+                });
 
-                    context.Students.Add(sv);
-
-                    await context.SaveChangesAsync();
-                }
-
-                txtHoTen.Clear();
-                txtDiem.Clear();
-
-                await TaiDanhSach();
+                LamMoiNhapLieu();
+                TaiDanhSach();
 
                 lblTrangThai.Text = "Thêm sinh viên thành công!";
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ThongBaoLoi(ex);
             }
         }
-        private async void btnSua_Click(
-            object sender, EventArgs e)
+
+        // ================= SỬA SINH VIÊN =================
+
+        private void btnSua_Click(object sender, EventArgs e)
         {
-            if (maSinhVienChon == null)
-            {
-                MessageBox.Show("Vui lòng chọn sinh viên!");
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(txtHoTen.Text))
-            {
-                MessageBox.Show("Vui lòng nhập họ tên!");
-                return;
-            }
-
-            if (!double.TryParse(txtDiem.Text, out double diem)
-                || diem < 0 || diem > 10)
-            {
-                MessageBox.Show("Điểm không hợp lệ!");
-                return;
-            }
-
-            if (cboLop.SelectedValue == null)
-                return;
-
             try
             {
-                using (var context = new AppDbContext())
+                if (maSinhVienChon == null)
                 {
-                    Student? sv =
-                        await context.Students.FindAsync(
-                            maSinhVienChon.Value);
-
-                    if (sv != null)
-                    {
-                        sv.FullName = txtHoTen.Text.Trim();
-                        sv.Grade = diem;
-
-                        sv.ClassId = Convert.ToInt32(
-                            cboLop.SelectedValue);
-
-                        await context.SaveChangesAsync();
-                    }
+                    MessageBox.Show("Vui lòng chọn sinh viên!");
+                    return;
                 }
 
-                await TaiDanhSach();
+                if (!KiemTraDuLieu(out double diem))
+                    return;
 
+                studentService.Update(new StudentDTO
+                {
+                    Id = maSinhVienChon.Value,
+                    FullName = txtHoTen.Text.Trim(),
+                    Grade = diem,
+                    ClassId = Convert.ToInt32(cboLop.SelectedValue)
+                });
+
+                TaiDanhSach();
                 lblTrangThai.Text = "Cập nhật thành công!";
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ThongBaoLoi(ex);
             }
         }
-        private async void btnXoa_Click(
-            object sender, EventArgs e)
+
+        // ================= XÓA SINH VIÊN =================
+
+        private void btnXoa_Click(object sender, EventArgs e)
         {
             if (maSinhVienChon == null)
             {
@@ -424,36 +290,22 @@ namespace Baitapbuoi04
 
             try
             {
-                using (var context = new AppDbContext())
-                {
-                    Student? sv =
-                        await context.Students.FindAsync(
-                            maSinhVienChon.Value);
+                studentService.Delete(maSinhVienChon.Value);
 
-                    if (sv != null)
-                    {
-                        context.Students.Remove(sv);
-
-                        await context.SaveChangesAsync();
-                    }
-                }
-
-                maSinhVienChon = null;
-
-                txtHoTen.Clear();
-                txtDiem.Clear();
-
-                await TaiDanhSach();
+                LamMoiNhapLieu();
+                TaiDanhSach();
 
                 lblTrangThai.Text = "Xóa thành công!";
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ThongBaoLoi(ex);
             }
         }
-        private async void btnLocLop_Click(
-            object sender, EventArgs e)
+
+        // ================= LỌC THEO LỚP =================
+
+        private void btnLocLop_Click(object sender, EventArgs e)
         {
             if (cboLop.SelectedValue == null)
             {
@@ -463,74 +315,92 @@ namespace Baitapbuoi04
 
             try
             {
-                int maLop = Convert.ToInt32(
-                    cboLop.SelectedValue);
+                int maLop = Convert.ToInt32(cboLop.SelectedValue);
+                var ketQua = studentService.GetByClass(maLop);
 
-                using (var context = new AppDbContext())
-                {
-                    var ketQua =
-                        await context.Students
-                        .Where(sv => sv.ClassId == maLop)
-                        .Select(sv => new StudentHienThi
-                        {
-                            Id = sv.Id,
-                            FullName = sv.FullName,
-                            Grade = sv.Grade,
-                            ClassId = sv.ClassId,
-                            TenLop = sv.Class.Name
-                        })
-                        .ToListAsync();
+                dgvSinhVien.DataSource = null;
+                dgvSinhVien.DataSource = ketQua;
 
-                    dgvSinhVien.DataSource = null;
-                    dgvSinhVien.DataSource = ketQua;
+                DinhDangBang();
 
-                    DinhDangBang();
-
-                    lblTrangThai.Text =
-                        $"Tìm thấy {ketQua.Count} sinh viên.";
-                }
+                lblTrangThai.Text =
+                    $"Tìm thấy {ketQua.Count} sinh viên.";
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ThongBaoLoi(ex);
             }
         }
-        private async void btnTaiLai_Click(
+
+        // ================= TẢI LẠI =================
+
+        private void btnTaiLai_Click(object sender, EventArgs e)
+        {
+            LamMoiNhapLieu();
+            TaiDanhSachLop();
+            TaiDanhSach();
+        }
+
+        // ================= CHỌN SINH VIÊN =================
+
+        private void dgvSinhVien_SelectionChanged(
             object sender, EventArgs e)
+        {
+            if (dgvSinhVien.CurrentRow?.DataBoundItem
+                is StudentDTO sv)
+            {
+                maSinhVienChon = sv.Id;
+                txtHoTen.Text = sv.FullName;
+                txtDiem.Text = sv.Grade.ToString();
+                cboLop.SelectedValue = sv.ClassId;
+            }
+        }
+
+        // ================= HÀM HỖ TRỢ =================
+
+        private bool KiemTraDuLieu(out double diem)
+        {
+            diem = 0;
+
+            if (string.IsNullOrWhiteSpace(txtHoTen.Text))
+            {
+                MessageBox.Show("Vui lòng nhập họ tên!");
+                return false;
+            }
+
+            if (!double.TryParse(txtDiem.Text, out diem)
+                || diem < 0 || diem > 10)
+            {
+                MessageBox.Show("Điểm phải từ 0 đến 10!");
+                return false;
+            }
+
+            if (cboLop.SelectedValue == null)
+            {
+                MessageBox.Show("Vui lòng chọn lớp!");
+                return false;
+            }
+
+            return true;
+        }
+
+        private void LamMoiNhapLieu()
         {
             maSinhVienChon = null;
 
             txtHoTen.Clear();
             txtDiem.Clear();
 
-            await TaiDanhSachLop();
-            await TaiDanhSach();
+            dgvSinhVien.ClearSelection();
         }
-        private void dgvSinhVien_SelectionChanged(
-            object sender, EventArgs e)
+
+        private void ThongBaoLoi(Exception ex)
         {
-            if (dgvSinhVien.CurrentRow?.DataBoundItem
-                is StudentHienThi sv)
-            {
-                maSinhVienChon = sv.Id;
-
-                txtHoTen.Text = sv.FullName;
-                txtDiem.Text = sv.Grade.ToString();
-
-                cboLop.SelectedValue = sv.ClassId;
-            }
-        }
-        private class StudentHienThi
-        {
-            public int Id { get; set; }
-
-            public string FullName { get; set; } = "";
-
-            public double Grade { get; set; }
-
-            public int ClassId { get; set; }
-
-            public string TenLop { get; set; } = "";
+            MessageBox.Show(
+                ex.Message,
+                "Thông báo lỗi",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 }
